@@ -6,6 +6,7 @@ use App\Support\Templates;
 use AppForge\Schema\Contract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreAppRequest extends FormRequest
 {
@@ -32,6 +33,28 @@ class StoreAppRequest extends FormRequest
                     $this->user()?->organization_id,
                 ),
             ],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $category = $this->input('category');
+                $template = Templates::find((string) $this->input('templateId'));
+
+                if (! is_string($category) || $template === null) {
+                    return;
+                }
+
+                $industry = Contract::BUSINESS_CATEGORY_INDUSTRY[$category] ?? null;
+                if ($industry !== null && $industry !== $template['industry']) {
+                    $validator->errors()->add(
+                        'templateId',
+                        'That starting point is not made for this kind of business.',
+                    );
+                }
+            },
         ];
     }
 
