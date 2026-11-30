@@ -56,6 +56,33 @@ class AppsTest extends TestCase
     }
 
     #[Test]
+    public function a_business_type_only_starts_from_the_template_made_for_it(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson('/api/apps', [
+                'name' => 'Smile Clinic',
+                'templateId' => 'tpl_restaurant',
+                'sourceUrl' => null,
+                'category' => 'clinic',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('templateId');
+
+        $this->actingAs($user)
+            ->postJson('/api/apps', [
+                'name' => 'Smile Clinic',
+                'templateId' => 'tpl_services',
+                'sourceUrl' => null,
+                'category' => 'clinic',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.category', 'clinic')
+            ->assertJsonPath('data.industry', 'services');
+    }
+
+    #[Test]
     public function an_app_built_from_a_bare_template_has_no_category(): void
     {
         $user = User::factory()->create();
