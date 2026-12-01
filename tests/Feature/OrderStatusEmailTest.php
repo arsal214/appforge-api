@@ -96,6 +96,36 @@ class OrderStatusEmailTest extends TestCase
     }
 
     #[Test]
+    public function each_step_through_the_kitchen_and_to_the_door_is_told(): void
+    {
+        $order = $this->placed();
+
+        $this->move($order, 'preparing');
+        $this->move($order, 'out_for_delivery');
+        $this->move($order, 'ready');
+
+        Mail::assertQueued(OrderStatusChanged::class, 3);
+        Mail::assertQueued(
+            OrderStatusChanged::class,
+            fn (OrderStatusChanged $mail) => $mail->status === 'out_for_delivery'
+                && $mail->envelope()->subject === 'Your order #1 is on its way — Sams Pizza',
+        );
+    }
+
+    #[Test]
+    public function a_booking_or_a_message_cannot_go_out_for_delivery(): void
+    {
+        foreach (['booking', 'message'] as $kind) {
+            $record = $this->placed(guest: true, kind: $kind);
+
+            $this->actingAs($this->owner)
+                ->patchJson("/api/apps/{$this->shop->id}/orders/{$record->id}", ['status' => 'out_for_delivery'])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('status');
+        }
+    }
+
+    #[Test]
     public function a_guest_has_no_address_and_hears_nothing(): void
     {
         $order = $this->placed(guest: true);

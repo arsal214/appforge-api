@@ -663,6 +663,7 @@ class ConfigValidator
             'item_detail' => $this->itemDetailProps($props, $path),
             'cart' => $this->cartProps($props, $path),
             'account' => $this->accountProps($props, $path),
+            'orders' => $this->ordersProps($props, $path),
             default => $this->add($path, 'Unknown section type.'),
         };
     }
@@ -1629,6 +1630,14 @@ class ConfigValidator
         $this->optionalText($p, 'title', $path, Contract::limit('maxShortText'));
         $this->optionalText($p, 'note', $path, Contract::limit('maxShortText'));
         $this->optionalUrl($p, 'privacyUrl', $path);
+    }
+
+    /** @param array<string, mixed> $p */
+    private function ordersProps(array $p, string $path): void
+    {
+        $this->allowOnly($p, $path, Contract::fields('sectionProps.orders'));
+        $this->optionalText($p, 'title', $path, Contract::limit('maxShortText'));
+        $this->optionalText($p, 'note', $path, Contract::limit('maxShortText'));
     }
 
     /** @param array<string, mixed> $p */

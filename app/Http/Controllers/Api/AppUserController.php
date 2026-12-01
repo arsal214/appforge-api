@@ -239,16 +239,28 @@ class AppUserController extends Controller
             ->orderByDesc('number')
             ->limit(self::ORDERS_SHOWN)
             ->get()
+            // Their own order, back to the person who sent it: what was in it,
+            // what it cost, how it is reaching them and the details they gave.
+            // Nothing of the shop's own handling (test flag, platform, the
+            // owner's notes) leaves through here.
             ->map(fn (Order $order): array => [
                 'number' => $order->number,
                 'kind' => $order->kind,
                 'status' => $order->status,
                 'total' => $order->total,
+                'tax' => $order->tax,
+                'handover' => $order->handover,
                 'createdAt' => Iso8601::from($order->created_at),
+                'updatedAt' => Iso8601::from($order->updated_at),
                 'lines' => array_map(fn (array $line): array => [
                     'title' => $line['title'],
                     'quantity' => $line['quantity'],
+                    'price' => $line['price'] ?? null,
                 ], $order->lines ?? []),
+                'details' => array_map(fn (array $detail): array => [
+                    'label' => $detail['label'],
+                    'value' => $detail['value'],
+                ], $order->details ?? []),
             ])
             ->all();
 

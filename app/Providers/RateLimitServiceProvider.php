@@ -60,6 +60,7 @@ class RateLimitServiceProvider extends ServiceProvider
         $this->perApp('public-devices', 30);
         $this->perApp('public-events', 60);
         $this->perApp('public-orders', 20);
+        $this->perApp('public-geo', 30);
     }
 
     private function perApp(string $name, int $perMinute): void

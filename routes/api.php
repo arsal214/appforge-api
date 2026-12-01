@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\CatalogueImportController;
 use App\Http\Controllers\Api\CredentialController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\GeoController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PaletteController;
@@ -57,6 +58,9 @@ Route::middleware('throttle:public-events')
 
 Route::middleware('throttle:public-orders')
     ->post('public/apps/{app}/orders', [OrderController::class, 'store']);
+
+Route::middleware('throttle:public-geo')
+    ->get('public/apps/{app}/geo', [GeoController::class, 'show']);
 
 Route::middleware('throttle:public-accounts')->group(function () {
     Route::post('public/apps/{app}/users', [AppUserController::class, 'register']);
