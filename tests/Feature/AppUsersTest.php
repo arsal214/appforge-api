@@ -251,9 +251,9 @@ class AppUsersTest extends TestCase
 
         $this->assertSame([2, 1], array_column($mine, 'number'));
         $this->assertSame('new', $mine[0]['status']);
-        $this->assertSame([['title' => 'Margherita', 'quantity' => 1]], $mine[0]['lines']);
+        $this->assertSame([['title' => 'Margherita', 'quantity' => 1, 'price' => '12.00']], $mine[0]['lines']);
         $this->assertEqualsCanonicalizing(
-            ['number', 'kind', 'status', 'total', 'createdAt', 'lines'],
+            ['number', 'kind', 'status', 'total', 'tax', 'handover', 'createdAt', 'updatedAt', 'lines', 'details'],
             array_keys($mine[0]),
         );
 

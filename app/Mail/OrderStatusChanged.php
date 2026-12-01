@@ -17,6 +17,9 @@ class OrderStatusChanged extends AppForgeMail
     private const NEWS = [
         'order' => [
             'confirmed' => 'is confirmed',
+            'preparing' => 'is being prepared',
+            'ready' => 'is ready to collect',
+            'out_for_delivery' => 'is on its way',
             'completed' => 'is complete',
             'cancelled' => 'was cancelled',
         ],
